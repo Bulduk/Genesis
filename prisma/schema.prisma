@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String       @id @default(uuid())
+  email         String       @unique
+  name          String?
+  avatarUrl     String?
+  walletAddress String?      @unique
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  posts         Post[]
+  predictions   Prediction[]
+  markets       Market[]
+}
+
+model Category {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  description String?
+  markets     Market[]
+  predictions Prediction[]
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  content   String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Market {
+  id          String       @id @default(uuid())
+  title       String
+  description String?
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id])
+  creatorId   String
+  creator     User         @relation(fields: [creatorId], references: [id])
+  probability Float        @default(0.5)
+  status      String       @default("OPEN") // OPEN, RESOLVED, CANCELLED
+  resolution  String?      // YES, NO
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  predictions Prediction[]
+}
+
+model Prediction {
+  id             String         @id @default(uuid())
+  marketId       String?
+  market         Market?        @relation(fields: [marketId], references: [id])
+  userId         String
+  user           User           @relation(fields: [userId], references: [id])
+  categoryId     String?
+  category       Category?      @relation(fields: [categoryId], references: [id])
+  sourceUrl      String?
+  sentimentScore Float?
+  trendVelocity  Float?
+  externalOdds   Float?
+  probability    Float?
+  status         String         @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sentimentLogs  SentimentLog[]
+}
+
+model SentimentLog {
+  id           String     @id @default(uuid())
+  predictionId String
+  prediction   Prediction @relation(fields: [predictionId], references: [id])
+  score        Float
+  source       String
+  createdAt    DateTime   @default(now())
+}
