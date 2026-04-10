@@ -1,5 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, TrendingUp, Zap } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Activity, Zap } from "lucide-react";
+import { LiveMarkets } from "@/components/live-markets";
 
 export default function Home() {
   return (
@@ -32,28 +33,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section>
-        <div className="flex items-center gap-2 mb-3">
-          <TrendingUp className="text-primary" size={20} />
-          <h2 className="text-lg font-semibold">Live Markets</h2>
-        </div>
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="overflow-hidden">
-              <div className="flex">
-                <div className="w-2 bg-primary"></div>
-                <CardContent className="p-4 flex-1">
-                  <h3 className="font-medium text-sm mb-2">Bitcoin to hit $150k before end of year?</h3>
-                  <div className="flex gap-2">
-                    <div className="flex-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 py-1.5 rounded text-center text-xs font-bold">YES 62%</div>
-                    <div className="flex-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 py-1.5 rounded text-center text-xs font-bold">NO 38%</div>
-                  </div>
-                </CardContent>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
+      <LiveMarkets />
 
       <section>
         <h2 className="text-lg font-semibold mb-3">Categories</h2>

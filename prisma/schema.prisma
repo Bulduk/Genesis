@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -78,4 +79,40 @@ model SentimentLog {
   score        Float
   source       String
   createdAt    DateTime   @default(now())
+}
+
+model Agent {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  status    String   @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Bet {
+  id        String   @id @default(uuid())
+  contentId String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Content {
+  id          String   @id @default(uuid())
+  url         String
+  contentType String
+  title       String
+  categoryId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AgentSuggestion {
+  id               String   @id @default(uuid())
+  betId            String
+  agentName        String
+  suggestedOutcome String
+  confidence       Float
+  reasoning        String
+  createdAt        DateTime @default(now())
 }

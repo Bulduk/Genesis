@@ -1,10 +1,34 @@
-import { analyzeLink, AnalysisResult } from './analysis-agent';
+import { analyzeLink, analyzeContent, AnalysisResult } from './analysis-agent';
+import { prisma } from "@/lib/prisma";
 
 export type EventType = 'onTrendDetected' | 'onNewPost' | 'onUserSpike' | 'onPredictionCreated';
 
 export interface SystemEvent {
   type: EventType;
   payload: any;
+}
+
+export async function handleContentSubmission(url: string, userId: string) {
+  // 1. İçeriği kaydet (SQL: Contents Tablosu)
+  const content = await prisma.content.create({
+    data: { url, contentType: 'MUSIC', title: 'Pending Analysis...', categoryId: 'default' }
+  });
+
+  // 2. Analiz Ajanını tetikle
+  const suggestions = await analyzeContent(url);
+
+  // 3. Ajan Önerilerini Kaydet (SQL: AgentSuggestions Tablosu)
+  await prisma.agentSuggestion.createMany({
+    data: suggestions.map(s => ({
+      betId: 'TBD', // Kullanıcı seçince Bet oluşacak
+      agentName: 'Patron-Analysis-v1',
+      suggestedOutcome: s.outcome,
+      confidence: s.confidence,
+      reasoning: s.reasoning
+    }))
+  });
+
+  return { contentId: content.id, suggestions };
 }
 
 export class PatronOrchestrator {

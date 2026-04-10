@@ -40,3 +40,14 @@ export async function analyzeLink(url: string, contextText: string = ''): Promis
     probability
   };
 }
+
+export async function analyzeContent(url: string) {
+  const analysis = await analyzeLink(url);
+  return [
+    {
+      outcome: analysis.probability > 0.5 ? 'YES' : 'NO',
+      confidence: Math.abs(analysis.probability - 0.5) * 2,
+      reasoning: `Based on sentiment (${analysis.sentimentScore.toFixed(2)}) and trend velocity (${analysis.trendVelocity.toFixed(2)}).`
+    }
+  ];
+}
